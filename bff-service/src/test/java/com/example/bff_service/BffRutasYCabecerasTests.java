@@ -51,6 +51,17 @@ class BffRutasYCabecerasTests {
     }
 
     @Test
+    @DisplayName("CAT-15 el catalogo de productos se reenvia a pedidos-service (502: caido en el test)")
+    void catalogoSeReenvia() throws Exception {
+        mvc.perform(get("/api/productos").with(jwt().authorities(SCOPE)))
+                .andExpect(status().isBadGateway());
+        mvc.perform(get("/api/productos/3").with(jwt().authorities(SCOPE)))
+                .andExpect(status().isBadGateway());
+        mvc.perform(get("/api/productos/abc").with(jwt().authorities(SCOPE)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("SEG-11 las rutas permitidas si se reenvian (502: pedidos-service caido en el test)")
     void rutaPermitidaSeReenvia() throws Exception {
         mvc.perform(patch("/api/pedidos/1/estado").with(jwt().authorities(SCOPE))

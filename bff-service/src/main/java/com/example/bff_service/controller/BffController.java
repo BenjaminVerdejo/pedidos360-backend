@@ -41,7 +41,7 @@ public class BffController {
      * pedidos-service (reduce la superficie de ataque y evita reenviar rutas manipuladas).
      */
     private static final Pattern RUTAS_PERMITIDAS =
-            Pattern.compile("^/api/(test|pedidos(/\\d{1,18}(/estado)?)?)$");
+            Pattern.compile("^/api/(test|pedidos(/\\d{1,18}(/estado)?)?|productos(/\\d{1,18})?)$");
 
     /** Tiempos maximos de espera: si pedidos-service no responde, no se bloquean hilos indefinidamente. */
     private static final Duration TIMEOUT_CONEXION = Duration.ofSeconds(3);
