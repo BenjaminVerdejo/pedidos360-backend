@@ -18,6 +18,10 @@ Angular --JWT--> bff-service --JWT--> pedidos-service --eventos--> RabbitMQ --> 
 rabbit-admin-service --(crea / elimina colas, exchanges, bindings)----+
 ```
 
+## Evaluación Final Transversal (DSY1107)
+
+La correspondencia de cada indicador de la pauta con el código, la verificación rápida (`scripts/verificar-eft.sh` / `.ps1`) y la guía de despliegue en AWS (EC2 + RDS) están en [docs/eft.md](docs/eft.md).
+
 ## RabbitMQ
 
 - **Cluster de 2 nodos** (`rabbitmq1`, `rabbitmq2`) definido en `docker-compose.yml` + `rabbitmq/cluster.conf`.

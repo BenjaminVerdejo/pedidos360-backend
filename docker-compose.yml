@@ -136,7 +136,9 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DB_HOST: postgres
+      # Base de datos cloud: RDS_HOST = endpoint de AWS RDS. Vacio = contenedor postgres local.
+      DB_HOST: ${RDS_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
       DB_NAME: ${DB_NAME:-pedidos360}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:?Defina_DB_PASSWORD_en_.env}
@@ -227,7 +229,7 @@ services:
       <<: *kafka-env
       KAFKA_BROKER_ID: 1
       KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,EXTERNAL://localhost:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,EXTERNAL://${KAFKA_EXTERNAL_HOST:-localhost}:29092
     volumes:
       - kafka1_data:/var/lib/kafka/data
 
@@ -241,7 +243,7 @@ services:
       <<: *kafka-env
       KAFKA_BROKER_ID: 2
       KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29093
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,EXTERNAL://localhost:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,EXTERNAL://${KAFKA_EXTERNAL_HOST:-localhost}:29093
     volumes:
       - kafka2_data:/var/lib/kafka/data
 
@@ -255,7 +257,7 @@ services:
       <<: *kafka-env
       KAFKA_BROKER_ID: 3
       KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29094
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,EXTERNAL://localhost:29094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,EXTERNAL://${KAFKA_EXTERNAL_HOST:-localhost}:29094
     volumes:
       - kafka3_data:/var/lib/kafka/data
 

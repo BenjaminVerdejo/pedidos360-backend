@@ -19,5 +19,5 @@ COPY --from=build --chown=app:app /app/target/*.jar app.jar
 USER app
 EXPOSE 8082
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD ["wget", "-qO-", "http://localhost:8082/actuator/health"]
+  CMD ["wget", "-qO-", "http://127.0.0.1:8082/actuator/health"]
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
