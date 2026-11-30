@@ -23,7 +23,7 @@ Tiempo estimado: 1,5 a 2 horas la primera vez. En AWS Academy, hacerlo en una so
 1. EC2 → **Lanzar instancia**.
    - Nombre: `pedidos360-server`
    - AMI: **Ubuntu Server 24.04 LTS**
-   - Tipo: **t3.large** (8 GB). Si el laboratorio no lo permite, usa t3.medium y levanta solo `--profile app` (RabbitMQ + servicios); la pauta pide en la nube "RabbitMQ o Kafka".
+   - Tipo: **t3.large** (8 GB) para levantar todo. Si solo se permite **t3.small** (2 GB), se usa la **versión reducida**: en la nube corren el clúster RabbitMQ, pedidos-service (con RDS), bff-service, rabbit-admin-service y el frontend; la arquitectura Kafka y Kafka UI se muestran en el equipo local (la pauta pide en la nube docker-compose con "RabbitMQ o Kafka").
    - Par de claves: `vockey` (AWS Academy) o uno nuevo.
    - Almacenamiento: **30 GB** gp3.
    - Red: crear grupo de seguridad `pedidos360-ec2-sg` con estas reglas de entrada:
@@ -71,11 +71,13 @@ KAFKA_EXTERNAL_HOST=<IP elástica>
 Guardar (Ctrl+O, Enter, Ctrl+X) y levantar:
 
 ```bash
+# t3.large: todo el sistema
 docker compose --profile app --profile kafka up -d --build
-bash scripts/verificar-eft.sh
+# t3.small: versión reducida (compila de a un servicio para no agotar la memoria)
+bash scripts/aws/levantar-nube-reducida.sh
 ```
 
-La primera vez tarda unos 10 minutos (descarga imágenes y compila).
+La primera vez tarda de 10 a 20 minutos (descarga imágenes y compila). Con la versión reducida, `docker compose ps` muestra rabbitmq1, rabbitmq2, postgres, pedidos-service, bff-service y rabbit-admin-service.
 
 ## 4. API Manager (API Gateway)
 
@@ -100,7 +102,8 @@ En la EC2:
 ```bash
 cd ~/pedidos360-backend
 sed -i "s#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=<URL del API Gateway>#" .env
-docker compose --profile app --profile kafka up -d
+docker compose --profile app --profile kafka up -d        # t3.large
+bash scripts/aws/levantar-nube-reducida.sh                 # t3.small
 bash scripts/aws/desplegar-frontend.sh <URL del API Gateway>
 ```
 
@@ -132,7 +135,7 @@ El token válido se copia en el navegador: F12 → Network → una llamada a `/a
 | Login OAuth 2.0 / OIDC | Iniciar sesión en la app + token en jwt.ms |
 | Despliegue en la nube | EC2 → Instancias (running) + `docker compose ps` en la EC2 |
 | RabbitMQ: 2 nodos, 3 colas + DLQ, exchanges | `http://<IP elástica>:15672` → Overview, Queues, Exchanges |
-| Kafka UI: 2 tópicos 3×3 | `http://<IP elástica>:8090` → Brokers y Topics |
+| Kafka UI: 2 tópicos 3×3 | `http://<IP elástica>:8090` → Brokers y Topics (con t3.small: `http://localhost:8090` en el equipo local) |
 
 ## Al terminar la sesión del laboratorio
 
