@@ -35,37 +35,6 @@ bash scripts/verificar-eft.sh                                         # Linux / 
 powershell -ExecutionPolicy Bypass -File scripts\verificar-eft.ps1   # Windows
 ```
 
-## Despliegue en la nube (AWS EC2 + RDS)
+## Despliegue en la nube
 
-### 1. Base de datos (RDS)
-1. RDS → Create database → PostgreSQL, plantilla Free tier o Dev/Test, nombre de base `pedidos360`.
-2. Anotar el **endpoint**, el usuario y la contraseña.
-3. En el security group de RDS, permitir el puerto 5432 **solo** desde el security group de la instancia EC2.
-
-### 2. Instancia (EC2)
-1. Ubuntu 24.04, tipo **t3.large** (8 GB): los 3 Zookeeper, 3 brokers, 2 nodos RabbitMQ y 5 servicios Java no caben en instancias más chicas.
-2. Security group de entrada: 22 (SSH, solo desde tu IP), 8080-8084 (APIs), 8090 (Kafka UI), 15672-15673 (consola RabbitMQ). Restringir 8090 y 15672-15673 a tu IP: son consolas de administración.
-3. Instalar Docker y clonar el repositorio:
-   ```bash
-   sudo apt update && sudo apt install -y docker.io docker-compose-v2 git
-   sudo usermod -aG docker $USER && newgrp docker
-   git clone https://github.com/BenjaminVerdejo/pedidos360-backend && cd pedidos360-backend
-   cp .env.example .env && nano .env
-   ```
-4. En `.env` completar `RABBIT_PASSWORD`, `RABBIT_COOKIE`, `DB_USER`, `DB_PASSWORD` (los de RDS) y además:
-   ```
-   RDS_HOST=<endpoint de RDS>
-   KAFKA_EXTERNAL_HOST=<IP o DNS público de la EC2>
-   CORS_ALLOWED_ORIGINS=<URL donde se publica el frontend>
-   JPA_DDL_AUTO=update   # solo el primer arranque, para crear las tablas; luego validate
-   ```
-5. Levantar todo y verificar:
-   ```bash
-   docker compose --profile app --profile kafka up -d --build
-   bash scripts/verificar-eft.sh
-   ```
-
-Con `RDS_HOST` definido, `pedidos-service` usa la base de datos cloud; el contenedor `postgres` local queda sin uso.
-
-### 3. Frontend
-En el repositorio del frontend, cambiar las URL de `src/app/config.ts` por la IP o el dominio del backend (o la URL del API Manager), agregar ese origen al `connect-src` de la CSP (`src/index.html` y `nginx.conf`) y registrar la URL del frontend como Redirect URI en el registro de la aplicación de Azure AD.
+Guía completa de EC2 + RDS + API Gateway (API Manager con validación del JWT de Azure AD) y qué mostrar en la defensa: [despliegue-aws.md](despliegue-aws.md).
