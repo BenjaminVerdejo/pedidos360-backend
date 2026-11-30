@@ -198,6 +198,9 @@ services:
       ZOOKEEPER_SERVER_ID: 1
     volumes:
       - zookeeper1_data:/var/lib/zookeeper/data
+      # el log de transacciones tambien se persiste: sin el, al recrear el contenedor Zookeeper
+      # pierde el cluster id y los brokers no arrancan (InconsistentClusterIdException)
+      - zookeeper1_log:/var/lib/zookeeper/log
 
   zookeeper2:
     <<: *zookeeper-base
@@ -208,6 +211,7 @@ services:
       ZOOKEEPER_SERVER_ID: 2
     volumes:
       - zookeeper2_data:/var/lib/zookeeper/data
+      - zookeeper2_log:/var/lib/zookeeper/log
 
   zookeeper3:
     <<: *zookeeper-base
@@ -218,6 +222,7 @@ services:
       ZOOKEEPER_SERVER_ID: 3
     volumes:
       - zookeeper3_data:/var/lib/zookeeper/data
+      - zookeeper3_log:/var/lib/zookeeper/log
 
   kafka1:
     <<: *kafka-base
@@ -333,6 +338,9 @@ volumes:
   zookeeper1_data:
   zookeeper2_data:
   zookeeper3_data:
+  zookeeper1_log:
+  zookeeper2_log:
+  zookeeper3_log:
   kafka1_data:
   kafka2_data:
   kafka3_data:

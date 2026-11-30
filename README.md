@@ -20,7 +20,7 @@ rabbit-admin-service --(crea / elimina colas, exchanges, bindings)----+
 
 ## Evaluación Final Transversal (DSY1107)
 
-La correspondencia de cada indicador de la pauta con el código, la verificación rápida (`scripts/verificar-eft.sh` / `.ps1`) y la guía de despliegue en AWS (EC2 + RDS) están en [docs/eft.md](docs/eft.md).
+La correspondencia de cada indicador de la pauta con el código y la verificación rápida (`scripts/verificar-eft.sh` / `.ps1`) están en [docs/eft.md](docs/eft.md). El despliegue en AWS (EC2 + RDS + API Gateway con validación del JWT) está en [docs/despliegue-aws.md](docs/despliegue-aws.md).
 
 ## RabbitMQ
 
